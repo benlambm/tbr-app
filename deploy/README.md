@@ -32,6 +32,14 @@ sudo chown -R tbr:tbr /opt/tbr
 sudo chown deploy:tbr /opt/tbr/incoming
 sudo chmod 775       /opt/tbr/incoming
 
+# MariaDB database + user (loopback-only, same pattern as guestbook)
+sudo mariadb -e "
+  CREATE DATABASE tbr CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  CREATE USER 'tbr'@'localhost' IDENTIFIED BY 'CHANGE_ME';
+  GRANT ALL PRIVILEGES ON tbr.* TO 'tbr'@'localhost';
+  FLUSH PRIVILEGES;
+"
+
 # Env file (edit JDBC URL after copying)
 sudo install -o tbr -g tbr -m 640 deploy/.env.example /opt/tbr/.env
 sudoedit /opt/tbr/.env

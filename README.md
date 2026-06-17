@@ -12,7 +12,7 @@ A small Spring Boot full-stack demo built for ITP246. Tracks three categories of
 - **Thymeleaf** server-side rendering (per the assignment's Thymeleaf-or-REST requirement)
 - **Spring Data JPA** with two database profiles:
   - **Local dev:** H2 in-memory (resets on restart, sample data via `data.sql`)
-  - **Production:** PostgreSQL via Neon (free tier, persists across VPS restarts)
+  - **Production:** MariaDB on the VPS (loopback, persists across restarts)
 - **JUnit 5 / MockMvc** tests
 - **CDS-accelerated boot** (~3s cold start) via a per-deploy CDS archive
 - Themed error page that replaces Spring's Whitelabel default
@@ -46,7 +46,7 @@ See [`deploy/README.md`](deploy/README.md) for the one-time VPS setup (service u
 
 ### Database
 
-A free Neon Postgres instance backs prod. The JDBC URL lives in `/opt/tbr/.env` and is read by the systemd unit, so the JAR itself never sees credentials at build time. The `prod` profile (`SPRING_PROFILES_ACTIVE=prod`) is activated in the same env file.
+Local MariaDB (`127.0.0.1:3306`, database `tbr`) backs prod. The JDBC URL lives in `/opt/tbr/.env` and is read by the systemd unit, so the JAR itself never sees credentials at build time. The `prod` profile (`SPRING_PROFILES_ACTIVE=prod`) is activated in the same env file.
 
 ## Project layout
 
@@ -63,7 +63,7 @@ tbr-app/
 │   └── controller/                     # MVC controller (home + 3 subpages + CRUD)
 ├── src/main/resources/
 │   ├── application.properties          # H2 in-memory (dev default)
-│   ├── application-prod.properties     # Postgres (VPS + Neon)
+│   ├── application-prod.properties     # MariaDB (VPS prod)
 │   ├── data.sql                        # Sample seed data
 │   ├── static/css/                     # common + 3 themes
 │   └── templates/                      # Thymeleaf views (incl. error.html)
@@ -71,9 +71,9 @@ tbr-app/
     └── TbrApplicationTests.java
 ```
 
-## Why H2 in dev, Postgres in prod
+## Why H2 in dev, MariaDB in prod
 
-H2 in-memory keeps local development fast and zero-setup: anyone with the repo can `mvn spring-boot:run` and have a working app in 30 seconds with sample data. But in-memory means every restart is a fresh database, which is fine for local iteration and bad for a deployed demo where the grader expects their additions to stick. The production profile (`SPRING_PROFILES_ACTIVE=prod`) swaps to Postgres via env vars for the live online database, with no code changes required. Same JPA entities, same repository, same service layer. Spring **profiles** handle the dialect and driver swap.
+H2 in-memory keeps local development fast and zero-setup: anyone with the repo can `mvn spring-boot:run` and have a working app in 30 seconds with sample data. But in-memory means every restart is a fresh database, which is fine for local iteration and bad for a deployed demo where the grader expects their additions to stick. The production profile (`SPRING_PROFILES_ACTIVE=prod`) swaps to MariaDB via env vars for the live online database, with no code changes required. Same JPA entities, same repository, same service layer. Spring **profiles** handle the dialect and driver swap.
 
 ## License
 
