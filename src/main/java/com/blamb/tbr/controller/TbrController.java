@@ -98,6 +98,8 @@ public class TbrController {
             model.addAttribute("formMode", "Add");
             return "add";
         }
+        // Ignore any client-supplied id — same class of bug we fixed on /edit/{id}.
+        item.setId(null);
         service.save(item);
         redirectAttributes.addFlashAttribute("flash",
                 "Added \"" + item.getTitle() + "\" to your " + item.getCategory().getDisplayName() + " list.");

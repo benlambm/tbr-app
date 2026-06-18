@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -69,6 +70,28 @@ class TbrApplicationTests {
         assertThat(service.findByCategory(Category.BOOK)).extracting("title").contains("Test Book");
         assertThat(service.findByCategory(Category.MOVIE)).extracting("title").contains("Test Movie");
         assertThat(service.findByCategory(Category.MUSIC)).extracting("title").contains("Test Album");
+    }
+
+    @Test
+    void addIgnoresClientSuppliedId() throws Exception {
+        TbrItem existing = new TbrItem();
+        existing.setTitle("Original");
+        existing.setCategory(Category.BOOK);
+        existing.setCompleted(true);
+        existing = service.save(existing);
+        int countBefore = service.findAll().size();
+
+        mockMvc.perform(post("/add")
+                        .param("id", existing.getId().toString())
+                        .param("title", "Hijacked")
+                        .param("category", "BOOK"))
+                .andExpect(status().is3xxRedirection());
+
+        TbrItem unchanged = service.findById(existing.getId());
+        assertThat(unchanged.getTitle()).isEqualTo("Original");
+        assertThat(unchanged.isCompleted()).isTrue();
+        assertThat(service.findAll()).hasSize(countBefore + 1);
+        assertThat(service.findAll()).extracting("title").contains("Hijacked");
     }
 
     @Test
