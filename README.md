@@ -2,7 +2,7 @@
 
 A small Spring Boot full-stack demo built for ITP246. Tracks three categories of culture & entertainment list items with a homepage overview and three themed subpages: a library (books), a cinema (movies), and a disco club (music).
 
-**Live at:** https://tbr.benlamb.net — continuously deployed on every push to `main`.
+**Retired (archived December 2026).** This app is no longer deployed. tbr.benlamb.net now runs a different project, a movie and TV watchlist, so it is not this code. The repo stays up as a read-only Spring Boot teaching example.
 
 ---
 
